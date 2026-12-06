@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title>Slide 3 - Production AI Safety Protocol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #F4F3EF;
+      --surface: #FCFBF8;
+      --surface-muted: #ECEAE3;
+      --surface-code: #16181D;
+      --ink: #16181D;
+      --ink-secondary: #4B5260;
+      --border: #D6D3C9;
+      --border-strong: #B9B5A8;
+      --copper: #B34B24;
+      --copper-dark: #943B19;
+      --copper-tint: #F8ECE6;
+      --pine: #146C43;
+      --pine-tint: #E6F3EC;
+      --amber: #8A4F0E;
+      --amber-tint: #F7EFE0;
+      --crimson: #9E1F28;
+      --crimson-tint: #F8E8E9;
+      --code-ink: #F4F3EF;
+      --code-muted: #A9B0BE;
+      --code-ok: #8CD3AC;
+      --code-key: #E79B78;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 1600px;
+      height: 1200px;
+      overflow: hidden;
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+      font-variant-ligatures: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-variant-ligatures: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slide {
+      width: 1600px;
+      height: 1200px;
+      padding: 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 5px;
+      background-color: var(--ink);
+      color: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .brand-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-proto {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-pine {
+      background-color: var(--pine-tint);
+      border: 1px solid #B7DEC9;
+      color: var(--pine);
+    }
+
+    .badge-amber {
+      background-color: var(--amber-tint);
+      border: 1px solid #E3CDA4;
+      color: var(--amber);
+    }
+
+    .badge-crimson {
+      background-color: var(--crimson-tint);
+      border: 1px solid #E6BCC0;
+      color: var(--crimson);
+    }
+
+    .badge-copper {
+      background-color: var(--copper-tint);
+      border: 1px solid #E8C0B0;
+      color: var(--copper-dark);
+    }
+
+    .title-block {
+      margin-top: 24px;
+    }
+
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 46px;
+      line-height: 1.09;
+      letter-spacing: -0.03em;
+      margin: 0 0 10px;
+      color: var(--ink);
+    }
+
+    .lead {
+      margin: 0;
+      font-size: 18px;
+      color: var(--ink-secondary);
+      max-width: 82ch;
+    }
+
+    /* 2x2 Architectural Protocol Grid (Single-Layer Plate, Hairline Rules Only) */
+    .protocol-plate {
+      margin-top: 26px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+
+    .proto-cell {
+      padding: 28px 32px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .proto-cell:nth-child(2n) { border-right: none; }
+    .proto-cell:nth-last-child(-n+2) { border-bottom: none; }
+
+    .proto-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .proto-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 22px;
+      margin: 0;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .proto-desc {
+      margin: 0 0 16px;
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+    }
+
+    .proto-spec {
+      background-color: var(--surface-muted);
+      padding: 10px 14px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Bottom Automated Eval Output Plate */
+    .eval-plate {
+      margin-top: 24px;
+      background-color: var(--surface-code);
+      border: 1px solid var(--ink);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .eval-head {
+      padding: 13px 24px;
+      background-color: #20232B;
+      border-bottom: 1px solid #303542;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .eval-cmd {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--code-ink);
+      white-space: nowrap;
+    }
+
+    .eval-status {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--code-ok);
+      white-space: nowrap;
+    }
+
+    .eval-grid {
+      padding: 18px 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 36px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--code-ink);
+    }
+
+    .eval-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .pass-tag {
+      color: var(--code-ok);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .eval-key {
+      color: var(--code-key);
+    }
+
+    .eval-dim {
+      color: var(--code-muted);
+    }
+
+    .footer {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .page-num {
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide">
+    <div>
+      <header class="top-bar">
+        <div class="brand">
+          <div class="brand-mark">AB</div>
+          <span class="brand-name">AgentBridge</span>
+          <span class="brand-proto mono">Production Governance &amp; Automated Verification</span>
+        </div>
+        <span class="badge badge-pine mono">STAGING-FIRST SAFETY PROTOCOL</span>
+      </header>
+
+      <section class="title-block">
+        <h1>AI Workflow Safety Protocol: Bounded &amp; Deterministic</h1>
+        <p class="lead">Every structured extraction and MCP tool invocation passes prototype-safe validation, exact integer-cent math, five-rule text screening, and explicit staging destination gates.</p>
+      </section>
+
+      <section class="protocol-plate">
+        <div class="proto-cell">
+          <div class="proto-head">
+            <h2 class="proto-title">01 / Strict Schema &amp; Exact Cent Math</h2>
+            <span class="badge badge-amber mono">QUARANTINE ON DRIFT</span>
+          </div>
+          <p class="proto-desc">Uses Object.hasOwn() and Unicode code-point lengths across strict schemas, safely quarantines null line items without crashing, and compares invoice totals strictly in integer minor units (cents).</p>
+          <div class="proto-spec mono">validate_invoice_json -> 4 schema/cent errors isolated to QRN-9ED6F5EFA8</div>
+        </div>
+
+        <div class="proto-cell">
+          <div class="proto-head">
+            <h2 class="proto-title">02 / Five-Rule Text Screening</h2>
+            <span class="badge badge-crimson mono">RULE_MATCH ISOLATION</span>
+          </div>
+          <p class="proto-desc">Untrusted inbound fields are scanned recursively for override, spoofing, bypass, and bulk export phrasing while respecting negation contexts (such as "never bypass human approval").</p>
+          <div class="proto-spec mono">screenTextRules() -> NO_RULE_MATCH or RULE_MATCH (INJ-001..INJ-005)</div>
+        </div>
+
+        <div class="proto-cell">
+          <div class="proto-head">
+            <h2 class="proto-title">03 / Simulated Approval Routing</h2>
+            <span class="badge badge-copper mono">ALLOWLIST &amp; $2,500 CAP</span>
+          </div>
+          <p class="proto-desc">Resolves (action_type, environment, destination) against explicit staging allowlists. Listed external actions at any amount, unlisted/production destinations, or requests above USD 2,500 issue REQ-&lt;64-hex&gt;.</p>
+          <div class="proto-spec mono">check_approval_gate -> $14,800 payout routed to REQ-2876824bad9d...</div>
+        </div>
+
+        <div class="proto-cell">
+          <div class="proto-head">
+            <h2 class="proto-title">04 / Hardened Stdio Eval Suite</h2>
+            <span class="badge badge-pine mono">ZERO-DEPENDENCY CI</span>
+          </div>
+          <p class="proto-desc">Spawns src/mcp-server.mjs over stdin/stdout to assert __proto__ hash isolation, null line items, id === 0, notification suppression, 64 KiB frame cap, -32602 tools, and -32601 methods.</p>
+          <div class="proto-spec mono">node tests/verify.mjs -> live child-process stdio &amp; security assertions</div>
+        </div>
+      </section>
+
+      <section class="eval-plate">
+        <div class="eval-head">
+          <span class="eval-cmd mono">$ node tests/verify.mjs</span>
+          <span class="eval-status mono">ALL STDIO MCP, SECURITY &amp; CRAFT ASSERTIONS PASSED</span>
+        </div>
+        <div class="eval-grid mono">
+          <div class="eval-row"><span class="pass-tag">[PASS]</span><span>MCP init, id === 0 &amp; notification suppression</span></div>
+          <div class="eval-row"><span class="pass-tag">[PASS]</span><span>__proto__ distinct SHA-256 &amp; 500-entry FIFO cap</span></div>
+          <div class="eval-row"><span class="pass-tag">[PASS]</span><span>Null line item -> <span class="eval-key">QUARANTINED</span> + exact cent check</span></div>
+          <div class="eval-row"><span class="pass-tag">[PASS]</span><span>Negation-safe <span class="eval-key">NO_RULE_MATCH</span> / <span class="eval-key">RULE_MATCH</span> (5 rules)</span></div>
+          <div class="eval-row"><span class="pass-tag">[PASS]</span><span>Untrusted dest &amp; $14,800 -> <span class="eval-key">REQ-64HEX</span> gate</span></div>
+          <div class="eval-row"><span class="pass-tag">[PASS]</span><span>Unknown tool <span class="eval-key">-32602</span> / unknown RPC <span class="eval-key">-32601</span></span></div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <span>AgentBridge Reference Engineering Specimen. Synthetic fixtures only; zero client data or fabricated production metrics.</span>
+      <span class="page-num mono">03 / 03</span>
+    </footer>
+  </div>
+</body>
+</html>

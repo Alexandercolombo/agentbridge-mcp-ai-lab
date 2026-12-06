@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title>Slide 2 - Inside the JSON-RPC 2.0 MCP Server &amp; Quarantine Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #F4F3EF;
+      --surface: #FCFBF8;
+      --surface-muted: #ECEAE3;
+      --surface-code: #16181D;
+      --ink: #16181D;
+      --ink-secondary: #4B5260;
+      --border: #D6D3C9;
+      --border-strong: #B9B5A8;
+      --copper: #B34B24;
+      --copper-dark: #943B19;
+      --copper-tint: #F8ECE6;
+      --pine: #146C43;
+      --pine-tint: #E6F3EC;
+      --code-ink: #F4F3EF;
+      --code-muted: #A9B0BE;
+      --code-key: #E79B78;
+      --code-str: #8CD3AC;
+      --code-num: #EBC47A;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 1600px;
+      height: 1200px;
+      overflow: hidden;
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+      font-variant-ligatures: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-variant-ligatures: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slide {
+      width: 1600px;
+      height: 1200px;
+      padding: 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 5px;
+      background-color: var(--ink);
+      color: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .brand-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-proto {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-paper {
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+    }
+
+    .badge-copper {
+      background-color: var(--copper-tint);
+      border: 1px solid #E8C0B0;
+      color: var(--copper-dark);
+    }
+
+    .badge-pine {
+      background-color: var(--pine-tint);
+      border: 1px solid #B7DEC9;
+      color: var(--pine);
+    }
+
+    .title-block {
+      margin-top: 18px;
+    }
+
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 42px;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin: 0 0 8px;
+      color: var(--ink);
+    }
+
+    .lead {
+      margin: 0;
+      font-size: 17px;
+      color: var(--ink-secondary);
+    }
+
+    /* Dual Code Plates */
+    .code-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin-top: 18px;
+    }
+
+    .code-plate {
+      background-color: var(--surface-code);
+      border: 1px solid var(--ink);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .code-plate-head {
+      padding: 11px 18px;
+      background-color: #20232B;
+      border-bottom: 1px solid #303542;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .file-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--code-ink);
+      white-space: nowrap;
+    }
+
+    .line-range {
+      font-size: 11.5px;
+      color: var(--code-muted);
+      white-space: nowrap;
+    }
+
+    pre {
+      margin: 0;
+      padding: 15px 18px;
+      font-size: 11.7px;
+      line-height: 1.46;
+      color: var(--code-ink);
+      overflow: hidden;
+    }
+
+    .ln { color: #7C8496; user-select: none; }
+    .kw { color: var(--code-key); }
+    .st { color: var(--code-str); }
+    .nu { color: var(--code-num); }
+    .cm { color: var(--code-muted); }
+
+    /* Bottom 3-Column Engineering Callout Strip (Single-Layer Plate, Hairline Dividers) */
+    .callout-strip {
+      margin-top: 18px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      overflow: hidden;
+    }
+
+    .callout-col {
+      padding: 17px 22px;
+      border-right: 1px solid var(--border);
+    }
+
+    .callout-col:last-child {
+      border-right: none;
+    }
+
+    .callout-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .callout-col h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 16.5px;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .callout-col p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: var(--ink-secondary);
+    }
+
+    .footer {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .page-num {
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide">
+    <div>
+      <header class="top-bar">
+        <div class="brand">
+          <div class="brand-mark">AB</div>
+          <span class="brand-name">AgentBridge</span>
+          <span class="brand-proto mono">Source Implementation / Zero Dependencies</span>
+        </div>
+        <span class="badge badge-paper mono">EXECUTABLE STDIO MCP ENGINE</span>
+      </header>
+
+      <section class="title-block">
+        <h1>Inside the JSON-RPC 2.0 MCP Server &amp; Quarantine Engine</h1>
+        <p class="lead">Zero-dependency Node.js ESM handlers enforcing strict MCP 2024-11-05 framing, null-prototype SHA-256 deduplication, five-rule text screening, exact integer-cent math, and trusted destination routing.</p>
+      </section>
+
+      <section class="code-grid">
+        <div class="code-plate">
+          <div class="code-plate-head">
+            <span class="file-label mono">src/mcp-server.mjs</span>
+            <span class="line-range mono">Lines 113-199 / Strict MCP Dispatch</span>
+          </div>
+          <pre class="mono"><span class="ln">113</span>  <span class="kw">export function</span> handleJsonRpcMessage(message, ctx) {
+<span class="ln">114</span>    <span class="kw">if</span> (!isPlainObject(message)) <span class="kw">return</span> jsonRpcError(<span class="nu">null</span>, <span class="nu">-32600</span>, <span class="st">'Invalid Request'</span>);
+<span class="ln">115</span>    <span class="kw">const</span> hasId = Object.hasOwn(message, <span class="st">'id'</span>);
+<span class="ln">116</span>    <span class="kw">const</span> id = hasId ? message.id : <span class="nu">undefined</span>;
+<span class="ln">117</span>    <span class="kw">if</span> (hasId &amp;&amp; !isValidJsonRpcId(id)) <span class="kw">return</span> jsonRpcError(<span class="nu">null</span>, <span class="nu">-32600</span>, <span class="st">'Bad id'</span>);
+<span class="ln">118</span>    <span class="kw">if</span> (!hasId) <span class="kw">return null</span>; <span class="cm">// Suppress replies to valid notifications</span>
+<span class="ln">119</span>
+<span class="ln">120</span>    <span class="kw">if</span> (message.method === <span class="st">'initialize'</span>) {
+<span class="ln">121</span>      <span class="kw">if</span> (!isValidInitializeParams(message.params)) {
+<span class="ln">122</span>        <span class="kw">return</span> jsonRpcError(id, <span class="nu">-32602</span>, <span class="st">'Invalid initialize params'</span>);
+<span class="ln">123</span>      }
+<span class="ln">124</span>      ctx.initialized = <span class="nu">true</span>; <span class="cm">// Preserves id === 0</span>
+<span class="ln">125</span>      <span class="kw">return</span> jsonRpcResult(id, { protocolVersion: <span class="st">'2024-11-05'</span>, serverInfo: SERVER_INFO });
+<span class="ln">126</span>    }
+<span class="ln">127</span>    <span class="kw">if</span> (message.method === <span class="st">'tools/list'</span>) {
+<span class="ln">128</span>      <span class="kw">return</span> jsonRpcResult(id, { tools: MCP_TOOLS });
+<span class="ln">129</span>    }
+<span class="ln">130</span>    <span class="kw">if</span> (message.method === <span class="st">'tools/call'</span>) {
+<span class="ln">131</span>      <span class="kw">if</span> (!ctx.initialized) <span class="kw">return</span> jsonRpcError(id, <span class="nu">-32602</span>, <span class="st">'Not initialized'</span>);
+<span class="ln">132</span>      <span class="kw">const</span> name = Object.hasOwn(message.params, <span class="st">'name'</span>) ? message.params.name : <span class="nu">null</span>;
+<span class="ln">133</span>      <span class="kw">if</span> (<span class="kw">typeof</span> name !== <span class="st">'string'</span> || !ALLOWED_TOOL_NAMES.has(name)) {
+<span class="ln">134</span>        <span class="kw">return</span> jsonRpcError(id, <span class="nu">-32602</span>, <span class="st">'Unknown or disallowed tool name.'</span>);
+<span class="ln">135</span>      }
+<span class="ln">136</span>      <span class="kw">const</span> out = runGuardrailPipeline(name, message.params.arguments, ctx);
+<span class="ln">137</span>      <span class="kw">return</span> jsonRpcResult(id, { structuredContent: out, isError: <span class="nu">false</span> });
+<span class="ln">138</span>    }
+<span class="ln">139</span>    <span class="kw">return</span> jsonRpcError(id, <span class="nu">-32601</span>, <span class="st">'Method not found.'</span>);
+<span class="ln">140</span>  }</pre>
+        </div>
+
+        <div class="code-plate">
+          <div class="code-plate-head">
+            <span class="file-label mono">src/guardrail-pipeline.mjs</span>
+            <span class="line-range mono">Lines 217-485 / Safe Hash, Cents &amp; Gate</span>
+          </div>
+          <pre class="mono"><span class="ln">217</span>  <span class="kw">export function</span> canonicalizeValue(value, depth = <span class="nu">0</span>) {
+<span class="ln">218</span>    <span class="kw">if</span> (Array.isArray(value)) <span class="kw">return</span> value.map((x) =&gt; canonicalizeValue(x, depth + <span class="nu">1</span>));
+<span class="ln">219</span>    <span class="kw">if</span> (isPlainObject(value)) {
+<span class="ln">220</span>      <span class="kw">const</span> sorted = Object.create(<span class="nu">null</span>); <span class="cm">// Safe for "__proto__" keys</span>
+<span class="ln">221</span>      <span class="kw">for</span> (<span class="kw">const</span> k <span class="kw">of</span> Object.keys(value).sort()) sorted[k] = canonicalizeValue(value[k]);
+<span class="ln">222</span>      <span class="kw">return</span> sorted;
+<span class="ln">223</span>    }
+<span class="ln">224</span>    <span class="kw">return</span> value;
+<span class="ln">225</span>  }
+<span class="ln">380</span>  <span class="kw">export function</span> runGuardrailPipeline(toolName, payload, ctx) {
+<span class="ln">381</span>    assertPayloadBounds(payload); <span class="cm">// Max depth 16, max 2000 nodes</span>
+<span class="ln">382</span>    <span class="kw">const</span> key = computeIdempotencyKey(toolName, payload);
+<span class="ln">383</span>    <span class="kw">if</span> (ctx.idempotencyLedger.has(key)) <span class="kw">return</span> { ...cached, idempotent_replay: <span class="nu">true</span> };
+<span class="ln">384</span>
+<span class="ln">385</span>    <span class="kw">const</span> screen = screenTextRules(payload); <span class="cm">// NO_RULE_MATCH / RULE_MATCH</span>
+<span class="ln">386</span>    <span class="kw">if</span> (screen.blocked) <span class="kw">return</span> { decision: <span class="st">'INJECTION_BLOCKED'</span>, outcome: <span class="st">'RULE_MATCH'</span> };
+<span class="ln">387</span>
+<span class="ln">388</span>    <span class="kw">const</span> errors = validateAgainstSchema(payload, SCHEMAS[toolName]);
+<span class="ln">389</span>    <span class="kw">if</span> (lineItemsStructurallySafe &amp;&amp; computedCents !== reportedCents) {
+<span class="ln">390</span>      errors.push({ path: <span class="st">'$.reported_total'</span>, code: <span class="st">'TOTAL_MISMATCH'</span> });
+<span class="ln">391</span>    }
+<span class="ln">392</span>    <span class="kw">if</span> (errors.length &gt; <span class="nu">0</span>) <span class="kw">return</span> { decision: <span class="st">'QUARANTINED'</span>, schema_errors: errors };
+<span class="ln">393</span>
+<span class="ln">394</span>    <span class="kw">if</span> (highRisk || isProd || overLimit || !isTrustedDestination(payload)) {
+<span class="ln">395</span>      <span class="kw">return</span> { decision: <span class="st">'APPROVAL_REQUIRED'</span>, approval_request_id: <span class="st">`REQ-${key}`</span> };
+<span class="ln">396</span>    }
+<span class="ln">397</span>    <span class="kw">return</span> { decision: <span class="st">'VALIDATED'</span>, downstream_action: <span class="st">'ROUTED_TO_STAGING_QUEUE'</span> };
+<span class="ln">398</span>  }</pre>
+        </div>
+      </section>
+
+      <section class="callout-strip">
+        <div class="callout-col">
+          <div class="callout-head">
+            <h2>Strict MCP 2024-11-05</h2>
+            <span class="badge badge-pine mono">-32602 / -32601</span>
+          </div>
+          <p>Session init enforcement, 64 KiB stdio frame cap, id === 0 preservation, notification suppression, safe -32602 tool rejections, and -32601 reserved strictly for unknown RPC methods.</p>
+        </div>
+        <div class="callout-col">
+          <div class="callout-head">
+            <h2>Prototype-Safe SHA-256</h2>
+            <span class="badge badge-copper mono">NULL-PROTO + FIFO</span>
+          </div>
+          <p>Object.create(null) canonicalization hashes __proto__ keys distinctly without mutating prototypes, bounded to depth 16, 2,000 nodes, and 500 FIFO ledger entries.</p>
+        </div>
+        <div class="callout-col">
+          <div class="callout-head">
+            <h2>Exact Integer-Cent Math</h2>
+            <span class="badge badge-paper mono">ZERO FLOAT DRIFT</span>
+          </div>
+          <p>Line items reconcile strictly in integer minor units (cents) only after structural checks pass, safely quarantining null rows and >2-decimal precision drift.</p>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <span>AgentBridge Reference Engineering Specimen. All code excerpts correspond directly to verified local files in src/.</span>
+      <span class="page-num mono">02 / 03</span>
+    </footer>
+  </div>
+</body>
+</html>
